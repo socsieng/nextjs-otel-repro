@@ -1,0 +1,23 @@
+services:
+  monitoring:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:latest
+    environment:
+      - TZ=Australia/Sydney
+      - DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS=true
+    ports:
+      - '8888:18888'
+      - '18889:18889'
+    extra_hosts:
+      - 'localhost:host-gateway'
+    depends_on:
+      - otel-collector
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib
+    command: ['--config=/etc/otel-collector-config.yaml']
+    ports:
+      - '4317:4317'
+      - '4318:4318'
+      - '55679:55679'
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml

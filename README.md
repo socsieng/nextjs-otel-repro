@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Repository
+
+This repository contains a Next.js application set up to demonstrate OpenTelemetry tracing behavior when an unhandled error is thrown within a Suspense component.
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+# Run a local OpenTelemetry Collector
+docker-compose up -d
+
+# Install dependencies
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
+
+Open [http://localhost:8888/traces](http://localhost:8888/traces) with your browser to see the OpenTelemetry traces UI.
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Reproduction Steps
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Start the development server.
+2. Trigger the error by interacting with the app.
+   1. Click on the **Expected tracing behaviour (with span error)** link to see the expected behavior where the span records the error.
+   2. Click on the **Unexpected tracing behaviour (without span error)** link to see the unexpected behavior where the span does not record the error.
+   3. Click on the **Expected tracing behaviour without suspense (with span error)** link to see the expected behavior without Suspense where the span records the error.
+3. Observe the tracing behavior in the OpenTelemetry UI.
 
-## Learn More
+## Expected Behavior
 
-To learn more about Next.js, take a look at the following resources:
+When an unhandled error is thrown within a Suspense component, the corresponding span in the trace should include the error in the events field.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+![Example with expected error and event](docs/expected.png)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Actual Behavior
 
-## Deploy on Vercel
+When an unhandled error is thrown within a Suspense component, the corresponding span in the trace does not record the error.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+![Example where the error is not recorded](docs/unexpected.png)
